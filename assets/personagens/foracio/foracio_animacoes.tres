@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=14 format=3 uid="uid://da4td1vumynwy"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://da4td1vumynwy"]
 
 [ext_resource type="Texture2D" uid="uid://cdof16rpo7mqy" path="res://assets/personagens/foracio/foracio_mapa_3x4_96px.png" id="1_m5sdh"]
 
@@ -62,7 +62,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8ups2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_baixo",
 "speed": 5.0
 }, {
@@ -76,7 +76,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_cggvr")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_cima",
 "speed": 5.0
 }, {
@@ -90,7 +90,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_yvhu0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_direita",
 "speed": 5.0
 }, {
@@ -104,7 +104,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8m0la")
 }],
-"loop": true,
+"loop": 1,
 "name": &"andar_esquerda",
 "speed": 5.0
 }]

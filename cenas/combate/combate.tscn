@@ -1,25 +1,28 @@
-[gd_scene load_steps=8 format=3 uid="uid://bye45i75bt4r3"]
+[gd_scene format=3 uid="uid://bye45i75bt4r3"]
 
 [ext_resource type="Texture2D" uid="uid://cwcxtwburnn7m" path="res://assets/cenarios/cidade-combate.png" id="1_a6fs2"]
+[ext_resource type="Script" uid="uid://jok23gvubj3q" path="res://scripts/combate/combate.gd" id="1_qn4py"]
 [ext_resource type="Script" uid="uid://cala0trikgbud" path="res://scripts/combate/grade.gd" id="2_wk26c"]
 [ext_resource type="Script" uid="uid://dd7ah18435tq1" path="res://scripts/combate/aliados.gd" id="3_qrimk"]
 [ext_resource type="Texture2D" uid="uid://dwk6e6eogay15" path="res://assets/personagens/foracio/foracio_combate.png" id="4_3m1ha"]
 [ext_resource type="Texture2D" uid="uid://dg5ghybms5t85" path="res://assets/personagens/lin-vin/linv_vin_combate.png" id="5_qn4py"]
 [ext_resource type="Texture2D" uid="uid://bf8id5cp35d22" path="res://assets/personagens/robervaldo/robersvaldo_combate.png" id="6_ox1sg"]
 [ext_resource type="Texture2D" uid="uid://dm5nhp06qu42d" path="res://assets/personagens/ursula/ursula_combate.png" id="7_uldqd"]
+[ext_resource type="Script" uid="uid://b5xcp8rcnlpmt" path="res://scripts/combate/inimigos.gd" id="9_ox1sg"]
 
-[node name="Combate" type="Node2D"]
+[node name="Combate" type="Node2D" unique_id=772237071]
+script = ExtResource("1_qn4py")
 
-[node name="Fundo" type="TextureRect" parent="."]
+[node name="Fundo" type="TextureRect" parent="." unique_id=1859649771]
 offset_right = 640.0
 offset_bottom = 360.0
 texture = ExtResource("1_a6fs2")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Campo" type="Node2D" parent="."]
+[node name="Campo" type="Node2D" parent="." unique_id=321413276]
 
-[node name="Grade" type="Node2D" parent="Campo"]
+[node name="Grade" type="Node2D" parent="Campo" unique_id=1146943176]
 script = ExtResource("2_wk26c")
 colunas = 10
 linhas = 8
@@ -28,46 +31,61 @@ altura_casa = 18.0
 inclinacao = 8.0
 origem = Vector2(140, 160)
 
-[node name="Aliados" type="Node2D" parent="Campo"]
+[node name="Aliados" type="Node2D" parent="Campo" unique_id=72844910]
 script = ExtResource("3_qrimk")
 
-[node name="Foracio" type="Sprite2D" parent="Campo/Aliados"]
+[node name="Foracio" type="Sprite2D" parent="Campo/Aliados" unique_id=2098133825]
+scale = Vector2(0.15, 0.15)
 texture = ExtResource("4_3m1ha")
 hframes = 4
 vframes = 4
+frame = 11
 
-[node name="LinVin" type="Sprite2D" parent="Campo/Aliados"]
+[node name="LinVin" type="Sprite2D" parent="Campo/Aliados" unique_id=1305131459]
+scale = Vector2(0.15, 0.15)
 texture = ExtResource("5_qn4py")
+hframes = 4
+vframes = 4
+frame = 11
 
-[node name="Robersvaldo" type="Sprite2D" parent="Campo/Aliados"]
+[node name="Robersvaldo" type="Sprite2D" parent="Campo/Aliados" unique_id=1419943496]
+scale = Vector2(0.15, 0.15)
 texture = ExtResource("6_ox1sg")
+hframes = 4
+vframes = 4
+frame = 11
 
-[node name="Ursula" type="Sprite2D" parent="Campo/Aliados"]
+[node name="Ursula" type="Sprite2D" parent="Campo/Aliados" unique_id=1616795839]
+scale = Vector2(0.17, 0.17)
 texture = ExtResource("7_uldqd")
+hframes = 4
+vframes = 4
+frame = 11
 
-[node name="Inimigos" type="Node2D" parent="Campo"]
+[node name="Inimigos" type="Node2D" parent="Campo" unique_id=1662259320]
+script = ExtResource("9_ox1sg")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2015969918]
 position = Vector2(320, 180)
 
-[node name="InterfaceCombate" type="CanvasLayer" parent="."]
+[node name="InterfaceCombate" type="CanvasLayer" parent="." unique_id=1815134943]
 
-[node name="PainelSuperior" type="Panel" parent="InterfaceCombate"]
+[node name="PainelSuperior" type="Panel" parent="InterfaceCombate" unique_id=2088415917]
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="PainelInferior" type="Panel" parent="InterfaceCombate"]
+[node name="PainelInferior" type="Panel" parent="InterfaceCombate" unique_id=1332515663]
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="NomeTurno" type="Label" parent="InterfaceCombate"]
+[node name="NomeTurno" type="Label" parent="InterfaceCombate" unique_id=755381425]
 offset_right = 40.0
 offset_bottom = 23.0
 
-[node name="InfoUnidade" type="Label" parent="InterfaceCombate"]
+[node name="InfoUnidade" type="Label" parent="InterfaceCombate" unique_id=295945738]
 offset_right = 40.0
 offset_bottom = 23.0
 
-[node name="BotaoFimTurno" type="Button" parent="InterfaceCombate"]
+[node name="BotaoFimTurno" type="Button" parent="InterfaceCombate" unique_id=970896643]
 offset_right = 8.0
 offset_bottom = 8.0
