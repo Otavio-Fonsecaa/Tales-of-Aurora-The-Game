@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bf8id5cp35d22"
-path="res://.godot/imported/robersvaldo_combate.png-5bba39d3cab0b3d0c8d80ae196e46b0a.ctex"
+uid="uid://4vk3p10va4c6"
+path="res://.godot/imported/Foracio_Ataque_4Direcoes_3quadros_64px_transparente.png-c91856cb63b01f815a44bbc90a8e50a4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/personagens/robervaldo/robersvaldo_combate.png"
-dest_files=["res://.godot/imported/robersvaldo_combate.png-5bba39d3cab0b3d0c8d80ae196e46b0a.ctex"]
+source_file="res://assets/personagens/combate/animacoes/Foracio_Ataque_4Direcoes_3quadros_64px_transparente.png"
+dest_files=["res://.godot/imported/Foracio_Ataque_4Direcoes_3quadros_64px_transparente.png-c91856cb63b01f815a44bbc90a8e50a4.ctex"]
 
 [params]
 

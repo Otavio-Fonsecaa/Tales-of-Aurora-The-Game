@@ -4,19 +4,26 @@ extends Node2D
 # ==========================================
 # TALES OF AURORA
 # GERENCIADOR DE COMBATE
-# Etapa 34: Turno automático dos inimigos
+# Etapa 36 - Animações de ataque
 # Godot 4.5.1
 # ==========================================
 
 
 # ==========================================
-# REFERÊNCIAS DA CENA
+# REFERÊNCIAS
 # ==========================================
 
 @onready var grade = $Campo/Grade
 @onready var aliados = $Campo/Aliados
 @onready var inimigos = $Campo/Inimigos
 
+# Gerenciador dos efeitos visuais de dano.
+@onready var efeitos = $Campo/EfeitosCombate
+
+# Gerenciador das animações de ataque.
+@onready var animacoes = $Campo/AnimacoesCombate
+
+# Interface do combate.
 @onready var interface = $InterfaceCombate
 
 @onready var painel_superior: Panel = (
@@ -54,24 +61,24 @@ var botao_defender: Button
 
 var rodada: int = 1
 
-# Personagens que já utilizaram uma ação.
+# Registra quais personagens já realizaram
+# uma ação durante a rodada atual.
 var acoes_realizadas: Dictionary = {}
 
-# Personagens que escolheram Defender.
+# Registra quais personagens estão defendendo.
 var defesas_ativas: Dictionary = {}
 
-# Indica se estamos selecionando
+# Indica que o jogador está escolhendo
 # um inimigo para atacar.
 var modo_ataque: bool = false
 
-# Bloqueia os comandos dos aliados
-# durante a vez dos inimigos.
+# Controla a fase dos inimigos.
 var turno_inimigos: bool = false
 
-# Fica verdadeiro após vitória ou derrota.
+# Impede novas ações depois do fim da batalha.
 var batalha_encerrada: bool = false
 
-# Mensagem do painel superior.
+# Mensagem exibida na interface.
 var mensagem: String = "Turno dos aliados"
 
 
@@ -95,6 +102,7 @@ func _ready() -> void:
 
 func configurar_interface() -> void:
 
+	# Estilo do painel superior.
 	var estilo_superior := StyleBoxFlat.new()
 
 	estilo_superior.bg_color = Color(
@@ -106,6 +114,7 @@ func configurar_interface() -> void:
 		estilo_superior
 	)
 
+	# Estilo do painel inferior.
 	var estilo_inferior := StyleBoxFlat.new()
 
 	estilo_inferior.bg_color = Color(
@@ -117,6 +126,7 @@ func configurar_interface() -> void:
 		estilo_inferior
 	)
 
+	# Os painéis não devem bloquear o mouse.
 	painel_superior.mouse_filter = (
 		Control.MOUSE_FILTER_IGNORE
 	)
@@ -125,12 +135,14 @@ func configurar_interface() -> void:
 		Control.MOUSE_FILTER_IGNORE
 	)
 
+	# Dimensões para a resolução 640 x 360.
 	painel_superior.position = Vector2(0, 0)
 	painel_superior.size = Vector2(640, 30)
 
 	painel_inferior.position = Vector2(0, 296)
 	painel_inferior.size = Vector2(640, 64)
 
+	# Informações da rodada.
 	nome_turno.position = Vector2(12, 5)
 	nome_turno.size = Vector2(616, 22)
 
@@ -144,6 +156,7 @@ func configurar_interface() -> void:
 		Color.WHITE
 	)
 
+	# Informações do personagem selecionado.
 	info_unidade.position = Vector2(12, 301)
 	info_unidade.size = Vector2(616, 23)
 
@@ -157,6 +170,7 @@ func configurar_interface() -> void:
 		Color.WHITE
 	)
 
+	# Os textos também não bloqueiam o mouse.
 	nome_turno.mouse_filter = (
 		Control.MOUSE_FILTER_IGNORE
 	)
@@ -172,8 +186,12 @@ func configurar_interface() -> void:
 
 func configurar_botoes() -> void:
 
-	# Botão Atacar.
+	# ======================================
+	# BOTÃO ATACAR
+	# ======================================
+
 	botao_atacar = Button.new()
+
 	botao_atacar.name = "BotaoAtacar"
 	botao_atacar.text = "Atacar"
 	botao_atacar.position = Vector2(12, 328)
@@ -185,8 +203,12 @@ func configurar_botoes() -> void:
 		alternar_modo_ataque
 	)
 
-	# Botão Defender.
+	# ======================================
+	# BOTÃO DEFENDER
+	# ======================================
+
 	botao_defender = Button.new()
+
 	botao_defender.name = "BotaoDefender"
 	botao_defender.text = "Defender"
 	botao_defender.position = Vector2(112, 328)
@@ -198,8 +220,12 @@ func configurar_botoes() -> void:
 		executar_defesa
 	)
 
-	# Botão que encerra o turno dos aliados.
+	# ======================================
+	# BOTÃO FIM DO TURNO
+	# ======================================
+
 	botao_fim_turno.text = "Fim do turno"
+
 	botao_fim_turno.position = Vector2(484, 328)
 	botao_fim_turno.size = Vector2(144, 28)
 
@@ -222,12 +248,14 @@ func alternar_modo_ataque() -> void:
 
 	var id: String = aliados.selecionado
 
+	# Uma ação por personagem em cada rodada.
 	if acoes_realizadas.get(id, false):
 		return
 
 	if not Party.membro_esta_vivo(id):
 		return
 
+	# Alterna entre selecionar e cancelar o ataque.
 	modo_ataque = not modo_ataque
 
 	if modo_ataque:
@@ -246,18 +274,23 @@ func tentar_atacar_no_clique(
 	ponto_global: Vector2
 ) -> void:
 
+	# ======================================
+	# VERIFICAÇÕES INICIAIS
+	# ======================================
+
 	if not modo_ataque or batalha_encerrada:
 		return
 
 	if turno_inimigos or aliados.em_movimento:
 		return
 
-	# Procura primeiro o marcador inimigo.
+	# Procura o inimigo diretamente sob o mouse.
 	var alvo: String = inimigos.inimigo_no_ponto(
 		ponto_global
 	)
 
-	# Caso necessário, procura a casa clicada.
+	# Se o clique não atingiu o marcador,
+	# também verifica se atingiu a casa do inimigo.
 	if alvo == "":
 
 		var ponto_grade: Vector2 = grade.to_local(
@@ -288,16 +321,28 @@ func tentar_atacar_no_clique(
 			if alvo != "":
 				break
 
+	# Nenhum inimigo foi selecionado.
 	if alvo == "":
+
 		mensagem = "Selecione um inimigo"
 		atualizar_interface()
 		return
 
+	# Confirma que o inimigo ainda existe.
+	if not inimigos.unidades.has(alvo):
+		return
+
+	# ======================================
+	# IDENTIFICAR ATACANTE
+	# ======================================
+
 	var id: String = aliados.selecionado
 
+	# Verifica se já utilizou sua ação.
 	if acoes_realizadas.get(id, false):
 		return
 
+	# Obtém os atributos do personagem.
 	var atributos: AtributosCombate = (
 		Party.obter_atributos(id)
 	)
@@ -312,9 +357,7 @@ func tentar_atacar_no_clique(
 	# VERIFICAR ALCANCE
 	# ======================================
 
-	var casa_aliado: Vector2i = (
-		aliados.casas[id]
-	)
+	var casa_aliado: Vector2i = aliados.casas[id]
 
 	var dados_inimigo: Dictionary = (
 		inimigos.unidades[alvo]
@@ -324,6 +367,7 @@ func tentar_atacar_no_clique(
 		dados_inimigo["casa"]
 	)
 
+	# Calcula a distância Manhattan entre as casas.
 	var distancia: int = (
 		absi(casa_aliado.x - casa_inimigo.x)
 		+ absi(casa_aliado.y - casa_inimigo.y)
@@ -333,10 +377,11 @@ func tentar_atacar_no_clique(
 		atributos.dados.alcance_ataque
 	)
 
+	# Impede ataques fora do alcance.
 	if distancia > alcance:
 
 		mensagem = (
-            "Fora do alcance! Dist: %d | ALC: %d"
+			"Fora do alcance! Dist: %d | ALC: %d"
 			% [distancia, alcance]
 		)
 
@@ -344,25 +389,102 @@ func tentar_atacar_no_clique(
 		return
 
 	# ======================================
+	# PREPARAR ATAQUE
+	# ======================================
+
+	# Guarda o valor do ataque antes da animação.
+	var ataque: int = atributos.dados.ataque
+
+	# Encerra o modo de seleção de alvo.
+	modo_ataque = false
+
+	# Bloqueia os comandos enquanto o ataque
+	# e sua animação estiverem acontecendo.
+	aliados.em_movimento = true
+
+	# Esconde temporariamente as casas verdes.
+	aliados.alcancaveis.clear()
+	aliados.queue_redraw()
+
+	atualizar_interface()
+
+	# ======================================
+	# EXECUTAR ANIMAÇÃO
+	# ======================================
+
+	# Verifica se o controlador existe
+	# e se possui os métodos necessários.
+	if (
+		is_instance_valid(animacoes)
+		and animacoes.has_method("obter_folha")
+		and animacoes.has_method("animar_ataque")
+	):
+
+		# Verifica se existe uma folha de animação
+		# atribuída para este personagem.
+		var folha: Texture2D = (
+			animacoes.obter_folha(id)
+		)
+
+		# Só aguarda a animação quando existe
+		# um spritesheet disponível.
+		if folha != null:
+
+			await animacoes.animar_ataque(
+				id,
+				casa_inimigo
+			)
+
+	# ======================================
 	# APLICAR DANO
 	# ======================================
 
-	var ataque: int = atributos.dados.ataque
-
+	# O dano só acontece depois da animação.
 	var dano: int = inimigos.receber_dano(
 		alvo,
 		ataque
 	)
 
-	# Registra a ação como utilizada.
+	# ======================================
+	# EFEITO VISUAL DO ATAQUE
+	# ======================================
+
+	if dano > 0:
+
+		# Obtém a posição visual atual do inimigo.
+		var posicao_local: Vector2 = (
+			inimigos.posicoes_visuais[alvo]
+		)
+
+		# Converte a posição para coordenadas globais.
+		var posicao_efeito: Vector2 = (
+			inimigos.to_global(posicao_local)
+			+ Vector2(0, -35)
+		)
+
+		# Exibe o número de dano amarelo.
+		efeitos.mostrar_dano(
+			posicao_efeito,
+			dano,
+			false
+		)
+
+		# Faz o marcador inimigo piscar.
+		efeitos.piscar_impacto(inimigos)
+
+	# ======================================
+	# CONCLUIR ATAQUE
+	# ======================================
+
+	# Registra que o personagem já atacou.
 	acoes_realizadas[id] = true
 
-	modo_ataque = false
-
+	# Atualiza os dados do inimigo.
 	dados_inimigo = inimigos.unidades[alvo]
 
+	# Prepara a mensagem do resultado.
 	mensagem = (
-        "%s causou %d de dano! Inimigo: %d PV"
+		"%s causou %d de dano! Inimigo: %d PV"
 	) % [
 		atributos.dados.nome,
 		dano,
@@ -371,11 +493,20 @@ func tentar_atacar_no_clique(
 
 	print(mensagem)
 
-	# Verifica se todos os inimigos morreram.
+	# Libera os comandos novamente.
+	aliados.em_movimento = false
+
+	# ======================================
+	# VERIFICAR VITÓRIA
+	# ======================================
+
 	if inimigos.todos_derrotados():
 
 		batalha_encerrada = true
-		mensagem = "VITORIA! Todos os inimigos derrotados"
+
+		mensagem = (
+			"VITORIA! Todos os inimigos derrotados"
+		)
 
 		aliados.alcancaveis.clear()
 		aliados.queue_redraw()
@@ -386,7 +517,7 @@ func tentar_atacar_no_clique(
 
 
 # ==========================================
-# AÇÃO DEFENDER
+# DEFENDER
 # ==========================================
 
 func executar_defesa() -> void:
@@ -399,6 +530,7 @@ func executar_defesa() -> void:
 
 	var id: String = aliados.selecionado
 
+	# Verifica se já utilizou a ação.
 	if acoes_realizadas.get(id, false):
 		return
 
@@ -412,18 +544,20 @@ func executar_defesa() -> void:
 	if not atributos.esta_vivo():
 		return
 
-	# Defender consome a ação do personagem.
+	# Registra a postura defensiva.
 	defesas_ativas[id] = true
+
+	# Defender consome a ação da rodada.
 	acoes_realizadas[id] = true
 
-	# Defender também encerra seu movimento.
+	# Também encerra o movimento do personagem.
 	aliados.movimentos_realizados[id] = true
 
 	aliados.calcular_alcance()
 	aliados.atualizar_informacoes()
 
 	mensagem = (
-        "%s esta defendendo"
+		"%s esta defendendo"
 		% atributos.dados.nome
 	)
 
@@ -442,23 +576,24 @@ func encerrar_rodada() -> void:
 	if aliados.em_movimento:
 		return
 
-	# Inicia a fase inimiga.
+	# Começa a fase dos inimigos.
 	turno_inimigos = true
 	modo_ataque = false
 
-	# Remove os destinos verdes dos aliados.
+	# Esconde os destinos dos aliados.
 	aliados.alcancaveis.clear()
 	aliados.queue_redraw()
 
 	mensagem = "Turno dos inimigos"
+
 	atualizar_interface()
 
-	# Aguarda a inteligência artificial.
+	# Aguarda todas as ações inimigas.
 	await executar_turno_dos_inimigos()
 
 
 # ==========================================
-# VERIFICAR SE RESTAM ALIADOS VIVOS
+# VERIFICAR ALIADOS VIVOS
 # ==========================================
 
 func existem_aliados_vivos() -> bool:
@@ -472,12 +607,9 @@ func existem_aliados_vivos() -> bool:
 
 
 # ==========================================
-# ESCOLHER ALVO PARA O INIMIGO
+# ESCOLHER ALVO DO INIMIGO
 # ==========================================
 
-# Procura um aliado vivo dentro do ALC.
-#
-# Se houver vários, escolhe o mais próximo.
 func escolher_alvo_em_alcance(
 	casa_inimigo: Vector2i,
 	alcance: int
@@ -486,6 +618,7 @@ func escolher_alvo_em_alcance(
 	var melhor_alvo: String = ""
 	var menor_distancia: int = 999999
 
+	# Procura um aliado vivo próximo.
 	for id in aliados.casas:
 
 		if not Party.membro_esta_vivo(id):
@@ -495,11 +628,14 @@ func escolher_alvo_em_alcance(
 			aliados.casas[id]
 		)
 
+		# Calcula a distância Manhattan.
 		var distancia: int = (
 			absi(casa_inimigo.x - casa_aliado.x)
 			+ absi(casa_inimigo.y - casa_aliado.y)
 		)
 
+		# Guarda o aliado mais próximo
+		# que esteja dentro do alcance.
 		if (
 			distancia <= alcance
 			and distancia < menor_distancia
@@ -512,14 +648,12 @@ func escolher_alvo_em_alcance(
 
 
 # ==========================================
-# EXECUTAR TURNO DOS INIMIGOS
+# TURNO AUTOMÁTICO DOS INIMIGOS
 # ==========================================
 
 func executar_turno_dos_inimigos() -> void:
 
 	# Percorre todos os inimigos cadastrados.
-	# A estrutura suporta mais de um inimigo
-	# quando adicionarmos novas unidades.
 	for chave in inimigos.unidades.keys():
 
 		var id: String = str(chave)
@@ -532,14 +666,17 @@ func executar_turno_dos_inimigos() -> void:
 		if int(dados["vida"]) <= 0:
 			continue
 
+		# Verifica se ainda existem aliados vivos.
 		if not existem_aliados_vivos():
+
 			finalizar_derrota()
 			return
 
 		mensagem = (
-            "%s esta escolhendo uma acao..."
+			"%s esta escolhendo uma acao..."
 			% dados["nome"]
 		)
+
 		atualizar_interface()
 
 		await get_tree().create_timer(0.35).timeout
@@ -547,19 +684,19 @@ func executar_turno_dos_inimigos() -> void:
 		var casa_atual: Vector2i = dados["casa"]
 		var alcance: int = int(dados["alcance"])
 
-		# Verifica se já existe alvo no alcance.
+		# Procura um aliado que já esteja ao alcance.
 		var alvo: String = escolher_alvo_em_alcance(
 			casa_atual,
 			alcance
 		)
 
 		# ==================================
-		# MOVIMENTAR SE NECESSÁRIO
+		# MOVIMENTAÇÃO INIMIGA
 		# ==================================
 
 		if alvo == "":
 
-			# A IA escolhe um destino em linha reta.
+			# Escolhe uma posição melhor para atacar.
 			var destino: Vector2i = (
 				inimigos.escolher_destino(
 					id,
@@ -570,29 +707,31 @@ func executar_turno_dos_inimigos() -> void:
 			if destino != casa_atual:
 
 				mensagem = (
-                    "%s esta se aproximando!"
+					"%s esta se aproximando!"
 					% dados["nome"]
 				)
+
 				atualizar_interface()
 
-				# Aguarda a animação terminar.
+				# Aguarda a movimentação terminar.
 				await inimigos.mover_ate(
 					id,
 					destino
 				)
 
-			# Atualiza a posição do inimigo.
+			# Atualiza os dados e a posição do inimigo.
 			dados = inimigos.unidades[id]
 			casa_atual = dados["casa"]
 
-			# Verifica novamente o alcance.
+			# Verifica novamente se algum aliado
+			# entrou no alcance depois do movimento.
 			alvo = escolher_alvo_em_alcance(
 				casa_atual,
 				alcance
 			)
 
 		# ==================================
-		# REALIZAR ATAQUE
+		# ATAQUE INIMIGO
 		# ==================================
 
 		if alvo != "":
@@ -602,22 +741,23 @@ func executar_turno_dos_inimigos() -> void:
 		else:
 
 			mensagem = (
-                "%s nao alcancou nenhum aliado"
+				"%s nao alcancou nenhum aliado"
 				% dados["nome"]
 			)
 
 		atualizar_interface()
 
-		# Pequena pausa para leitura da ação.
+		# Permite visualizar o resultado da ação.
 		await get_tree().create_timer(0.65).timeout
 
-		# Verifica derrota após o ataque.
+		# Verifica se a equipe foi derrotada.
 		if not existem_aliados_vivos():
+
 			finalizar_derrota()
 			return
 
 	# ======================================
-	# INICIAR NOVA RODADA
+	# PRÓXIMA RODADA
 	# ======================================
 
 	if batalha_encerrada:
@@ -625,16 +765,16 @@ func executar_turno_dos_inimigos() -> void:
 
 	rodada += 1
 
-	# Encerra as posturas de defesa.
+	# Encerra as posturas defensivas.
 	defesas_ativas.clear()
 
-	# Restaura ações da equipe.
+	# Restaura as ações dos personagens.
 	acoes_realizadas.clear()
 
-	# Libera o controle dos aliados.
+	# Devolve o controle aos aliados.
 	turno_inimigos = false
 
-	# Restaura o movimento de todos.
+	# Libera novamente a movimentação.
 	aliados.reiniciar_movimentos()
 
 	mensagem = "Turno dos aliados"
@@ -667,20 +807,17 @@ func atacar_aliado(
 	if not atributos.esta_vivo():
 		return
 
+	# Ataque bruto do inimigo.
 	var ataque_bruto: int = (
 		int(dados_inimigo["ataque"])
 	)
 
+	# Verifica se o aliado está defendendo.
 	var defendendo: bool = (
 		defesas_ativas.get(id_aliado, false)
 	)
 
-	# ======================================
-	# APLICAR POSTURA DEFENSIVA
-	# ======================================
-
-	# Defender reduz o ataque bruto
-	# pela metade antes do cálculo da DEF.
+	# Defender reduz o ataque bruto pela metade.
 	if defendendo:
 
 		ataque_bruto = maxi(
@@ -688,23 +825,55 @@ func atacar_aliado(
 			ceili(float(ataque_bruto) * 0.5)
 		)
 
-	# Guarda a vida anterior para descobrir
-	# quanto dano foi realmente causado.
-	var vida_anterior: int = atributos.vida_atual
+	# Guarda a vida antes do ataque.
+	var vida_anterior: int = (
+		atributos.vida_atual
+	)
 
-	# Usa o sistema de vida que já criamos.
-	# Ele desconta DEF e respeita o dano mínimo.
+	# Aplica o dano através do gerenciador Party.
 	Party.causar_dano(
 		id_aliado,
 		ataque_bruto
 	)
 
+	# Calcula o dano efetivamente sofrido.
 	var dano_real: int = (
 		vida_anterior - atributos.vida_atual
 	)
 
+	# ======================================
+	# EFEITO VISUAL DO ATAQUE INIMIGO
+	# ======================================
+
+	# Obtém o Sprite2D atingido.
+	var sprite: Sprite2D = (
+		aliados.personagens[id_aliado]
+	)
+
+	if dano_real > 0:
+
+		# Posição do personagem na arena.
+		var posicao_efeito: Vector2 = (
+			sprite.global_position
+			+ Vector2(0, -30)
+		)
+
+		# Exibe o dano vermelho flutuante.
+		efeitos.mostrar_dano(
+			posicao_efeito,
+			dano_real,
+			true
+		)
+
+		# Faz o personagem piscar.
+		efeitos.piscar_impacto(sprite)
+
+	# ======================================
+	# MENSAGEM DO ATAQUE
+	# ======================================
+
 	mensagem = (
-        "%s atacou %s! Dano: %d"
+		"%s atacou %s! Dano: %d"
 	) % [
 		dados_inimigo["nome"],
 		atributos.dados.nome,
@@ -716,19 +885,22 @@ func atacar_aliado(
 
 	print(mensagem)
 
-	# Se o personagem foi derrotado,
-	# esconde seu sprite do campo.
+	# ======================================
+	# PERSONAGEM DERROTADO
+	# ======================================
+
 	if not atributos.esta_vivo():
 
-		aliados.personagens[id_aliado].hide()
+		# Esconde o sprite derrotado.
+		sprite.hide()
 
 		print(
 			atributos.dados.nome,
-            " foi derrotado!"
+			" foi derrotado!"
 		)
 
-		# Se era a unidade selecionada,
-		# tenta selecionar outro aliado vivo.
+		# Se era o personagem selecionado,
+		# procura outro aliado que ainda esteja vivo.
 		if aliados.selecionado == id_aliado:
 
 			for outro_id in aliados.casas:
@@ -738,12 +910,12 @@ func atacar_aliado(
 					aliados.selecionado = outro_id
 					break
 
-	# Atualiza o painel da unidade.
+	# Atualiza as informações da equipe.
 	aliados.atualizar_informacoes()
 
 
 # ==========================================
-# ENCERRAR BATALHA POR DERROTA
+# DERROTA DA EQUIPE
 # ==========================================
 
 func finalizar_derrota() -> void:
@@ -763,13 +935,14 @@ func finalizar_derrota() -> void:
 
 
 # ==========================================
-# ATUALIZAR A INTERFACE
+# ATUALIZAR HUD
 # ==========================================
 
 func atualizar_interface() -> void:
 
+	# Texto superior da batalha.
 	var texto: String = (
-        "Rodada %d | %s"
+		"Rodada %d | %s"
 		% [rodada, mensagem]
 	)
 
@@ -778,10 +951,12 @@ func atualizar_interface() -> void:
 
 	var id: String = aliados.selecionado
 
+	# Verifica se o personagem já utilizou sua ação.
 	var acao_usada: bool = (
 		acoes_realizadas.get(id, false)
 	)
 
+	# Verifica se o personagem pode agir.
 	var pode_agir: bool = (
 		not batalha_encerrada
 		and not turno_inimigos
@@ -790,8 +965,8 @@ func atualizar_interface() -> void:
 		and Party.membro_esta_vivo(id)
 	)
 
-	# Atacar também pode cancelar
-	# a escolha de um alvo.
+	# O botão Atacar também permite cancelar
+	# o modo de seleção de alvo.
 	if modo_ataque:
 		botao_atacar.text = "Cancelar"
 	else:
@@ -803,7 +978,8 @@ func atualizar_interface() -> void:
 		not pode_agir or modo_ataque
 	)
 
-	# Bloqueia o botão durante a fase inimiga.
+	# Impede encerrar o turno durante
+	# a fase inimiga ou uma animação.
 	botao_fim_turno.disabled = (
 		batalha_encerrada
 		or turno_inimigos
@@ -812,7 +988,7 @@ func atualizar_interface() -> void:
 
 
 # ==========================================
-# ATUALIZAÇÃO DO HUD
+# ATUALIZAÇÃO DA INTERFACE
 # ==========================================
 
 func _process(_delta: float) -> void:
