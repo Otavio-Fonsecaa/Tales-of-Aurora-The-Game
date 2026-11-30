@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://da6jl6f54tdta"]
+
+[ext_resource type="Script" uid="uid://umeqhabovclx" path="res://scripts/exploracao/inimigo_mapa.gd" id="1_u5tr4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
+size = Vector2(10, 10)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_yf5fn"]
+radius = 14.0
+
+[node name="InimigoMapa" type="CharacterBody2D" unique_id=2027866003]
+script = ExtResource("1_u5tr4")
+caminho_cena_combate = "uid://bye45i75bt4r3"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=707379406]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=865836882]
+shape = SubResource("RectangleShape2D_g4v7s")
+
+[node name="AreaContato" type="Area2D" parent="." unique_id=1259480140]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AreaContato" unique_id=1931481415]
+shape = SubResource("CircleShape2D_yf5fn")

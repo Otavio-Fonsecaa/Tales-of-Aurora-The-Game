@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 DialogoUI="*res://cenas/interface/dialogo.tscn"
 Party="*res://cenas/sistemas/gerenciador_party.tscn"
 MenuParty="*res://cenas/interface/interface_party.tscn"
+GerenciadorJogo="*uid://coowcr8wd3fsp"
 
 [display]
 
