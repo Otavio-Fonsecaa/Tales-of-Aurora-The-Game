@@ -19,17 +19,80 @@ extends Node2D
 # DADOS DOS INIMIGOS
 # ==========================================
 
-# Por enquanto temos apenas um bandido.
+# Seis inimigos por batalha: quatro bandidos e dois capangas.
 # MOV indica quantas casas ele pode andar.
+# "rotulo" e "cor" são usados apenas no desenho.
 var unidades: Dictionary = {
-	"bandido": {
-		"nome": "Bandido",
+	"bandido_1": {
+		"nome": "Bandido 1",
+		"rotulo": "B1",
+		"cor": "#a94c42",
 		"casa": Vector2i(7, 2),
-		"vida": 18,
-		"vida_maxima": 18,
-		"ataque": 7,
-		"defesa": 2,
+		"vida": 12,
+		"vida_maxima": 12,
+		"ataque": 6,
+		"defesa": 1,
 		"movimento": 3,
+		"alcance": 1
+	},
+	"bandido_2": {
+		"nome": "Bandido 2",
+		"rotulo": "B2",
+		"cor": "#a94c42",
+		"casa": Vector2i(7, 4),
+		"vida": 12,
+		"vida_maxima": 12,
+		"ataque": 6,
+		"defesa": 1,
+		"movimento": 3,
+		"alcance": 1
+	},
+	"bandido_3": {
+		"nome": "Bandido 3",
+		"rotulo": "B3",
+		"cor": "#a94c42",
+		"casa": Vector2i(7, 6),
+		"vida": 12,
+		"vida_maxima": 12,
+		"ataque": 6,
+		"defesa": 1,
+		"movimento": 3,
+		"alcance": 1
+	},
+	"bandido_4": {
+		"nome": "Bandido 4",
+		"rotulo": "B4",
+		"cor": "#a94c42",
+		"casa": Vector2i(8, 3),
+		"vida": 12,
+		"vida_maxima": 12,
+		"ataque": 6,
+		"defesa": 1,
+		"movimento": 3,
+		"alcance": 1
+	},
+	"capanga_1": {
+		"nome": "Capanga 1",
+		"rotulo": "C1",
+		"cor": "#7a3d8f",
+		"casa": Vector2i(8, 5),
+		"vida": 16,
+		"vida_maxima": 16,
+		"ataque": 8,
+		"defesa": 2,
+		"movimento": 2,
+		"alcance": 1
+	},
+	"capanga_2": {
+		"nome": "Capanga 2",
+		"rotulo": "C2",
+		"cor": "#7a3d8f",
+		"casa": Vector2i(9, 4),
+		"vida": 16,
+		"vida_maxima": 16,
+		"ataque": 8,
+		"defesa": 2,
+		"movimento": 2,
 		"alcance": 1
 	}
 }
@@ -454,21 +517,21 @@ func _draw() -> void:
 			Color("#3a2529")
 		)
 
-		# Marcador vermelho.
+		# Marcador colorido (cada tipo tem uma cor).
 		draw_circle(
 			centro,
 			11.0,
-			Color("#a94c42")
+			Color(dados.get("cor", "#a94c42"))
 		)
 
-		# Inicial do Bandido.
+		# Rótulo do inimigo (B1, C2...).
 		draw_string(
 			ThemeDB.fallback_font,
 			centro + Vector2(-12, 5),
-			"B",
+			str(dados.get("rotulo", "B")),
 			HORIZONTAL_ALIGNMENT_CENTER,
 			24.0,
-			14,
+			12,
 			Color.WHITE
 		)
 

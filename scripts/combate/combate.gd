@@ -54,6 +54,8 @@ extends Node2D
 var botao_atacar: Button
 var botao_defender: Button
 
+# Botão exibido quando a equipe é derrotada.
+var botao_voltar_mapa: Button
 
 # ==========================================
 # ESTADO DA BATALHA
@@ -233,6 +235,25 @@ func configurar_botoes() -> void:
 		encerrar_rodada
 	)
 
+	# ======================================
+	# BOTÃO VOLTAR AO MAPA
+	# ======================================
+
+	botao_voltar_mapa = Button.new()
+
+	botao_voltar_mapa.name = "BotaoVoltarMapa"
+	botao_voltar_mapa.text = "Voltar ao mapa"
+	botao_voltar_mapa.position = Vector2(340, 328)
+	botao_voltar_mapa.size = Vector2(130, 28)
+
+	interface.add_child(botao_voltar_mapa)
+
+	# O botão começa escondido.
+	botao_voltar_mapa.hide()
+
+	botao_voltar_mapa.pressed.connect(
+		voltar_ao_mapa
+	)
 
 # ==========================================
 # ATIVAR OU CANCELAR ATAQUE
@@ -504,17 +525,32 @@ func tentar_atacar_no_clique(
 
 		batalha_encerrada = true
 
-		mensagem = (
-			"VITORIA! Todos os inimigos derrotados"
-		)
+		mensagem = "VITORIA! Todos os inimigos derrotados"
 
 		aliados.alcancaveis.clear()
 		aliados.queue_redraw()
 
 		print("Vitoria!")
 
-	atualizar_interface()
+		atualizar_interface()
 
+		# Só volta ao mapa se a batalha veio de um encontro.
+		if GerenciadorJogo.batalha_iniciada_por_encontro:
+
+			GerenciadorJogo.registrar_vitoria()
+
+			await get_tree().create_timer(1.5).timeout
+
+			# A equipe descansa antes de seguir.
+			Party.restaurar_equipe()
+
+			get_tree().change_scene_to_file(
+				"res://cenas/exploracao/mundo.tscn"
+			)
+
+		return
+
+	atualizar_interface()
 
 # ==========================================
 # DEFENDER
@@ -679,7 +715,7 @@ func executar_turno_dos_inimigos() -> void:
 
 		atualizar_interface()
 
-		await get_tree().create_timer(0.35).timeout
+		await get_tree().create_timer(0.25).timeout
 
 		var casa_atual: Vector2i = dados["casa"]
 		var alcance: int = int(dados["alcance"])
@@ -748,7 +784,7 @@ func executar_turno_dos_inimigos() -> void:
 		atualizar_interface()
 
 		# Permite visualizar o resultado da ação.
-		await get_tree().create_timer(0.65).timeout
+		await get_tree().create_timer(0.45).timeout
 
 		# Verifica se a equipe foi derrotada.
 		if not existem_aliados_vivos():
@@ -931,7 +967,26 @@ func finalizar_derrota() -> void:
 
 	atualizar_interface()
 
+	botao_voltar_mapa.show()
+
 	print("Derrota da equipe.")
+
+# ==========================================
+# VOLTAR AO MAPA APÓS A DERROTA
+# ==========================================
+
+func voltar_ao_mapa() -> void:
+
+	# Impede o retorno caso a batalha ainda esteja ativa.
+	if not batalha_encerrada:
+		return
+
+	# Equipe recuperada para não travar no mapa.
+	Party.restaurar_equipe()
+
+	get_tree().change_scene_to_file(
+		"res://cenas/exploracao/mundo.tscn"
+	)
 
 
 # ==========================================

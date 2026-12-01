@@ -143,6 +143,19 @@ func curar_membro(id: String, quantidade: int) -> void:
 	personagem.curar(quantidade)
 
 
+# ─── Restaurar equipe ───
+
+# Devolve toda a equipe à vida máxima.
+func restaurar_equipe() -> void:
+
+	for chave in membros:
+
+		var atributos: AtributosCombate = obter_atributos(str(chave))
+
+		if atributos != null:
+			atributos.restaurar_vida()
+
+
 # ==========================================
 # VERIFICAR SE ESTÁ VIVO
 # ==========================================

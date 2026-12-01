@@ -135,3 +135,16 @@ func esta_vivo() -> bool:
 
 	# Retorna true quando a vida está acima de zero.
 	return vida_atual > 0
+
+
+# ─── Restaurar vida ───
+
+# Enche a vida do personagem, mesmo que ele tenha caído.
+func restaurar_vida() -> void:
+
+	if dados == null:
+		return
+
+	vida_atual = dados.vida_maxima
+
+	vida_alterada.emit(vida_atual, dados.vida_maxima)

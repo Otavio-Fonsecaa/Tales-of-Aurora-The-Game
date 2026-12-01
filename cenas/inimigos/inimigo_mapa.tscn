@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://da6jl6f54tdta"]
 
 [ext_resource type="Script" uid="uid://umeqhabovclx" path="res://scripts/exploracao/inimigo_mapa.gd" id="1_u5tr4"]
+[ext_resource type="Texture2D" uid="uid://bnrtckkkrjqpy" path="res://icon.svg" id="2_xede4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(10, 10)
@@ -13,6 +14,8 @@ script = ExtResource("1_u5tr4")
 caminho_cena_combate = "uid://bye45i75bt4r3"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=707379406]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_xede4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=865836882]
 shape = SubResource("RectangleShape2D_g4v7s")
