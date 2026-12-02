@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://da6jl6f54tdta"]
 
 [ext_resource type="Script" uid="uid://umeqhabovclx" path="res://scripts/exploracao/inimigo_mapa.gd" id="1_u5tr4"]
-[ext_resource type="Texture2D" uid="uid://bnrtckkkrjqpy" path="res://icon.svg" id="2_xede4"]
+[ext_resource type="Texture2D" path="res://assets/personagens/inimigos/pinguim_mapa_3x4_96px.png" id="2_pinguim"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
-size = Vector2(10, 10)
+size = Vector2(14, 10)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_yf5fn"]
 radius = 14.0
@@ -15,9 +15,14 @@ caminho_cena_combate = "uid://bye45i75bt4r3"
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=707379406]
 scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_xede4")
+texture_filter = 1
+texture = ExtResource("2_pinguim")
+hframes = 3
+vframes = 4
+frame = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=865836882]
+position = Vector2(0, 14)
 shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="AreaContato" type="Area2D" parent="." unique_id=1259480140]

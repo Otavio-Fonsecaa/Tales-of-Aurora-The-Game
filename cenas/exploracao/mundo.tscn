@@ -8,12 +8,14 @@
 [ext_resource type="PackedScene" uid="uid://cxovskyg85bhv" path="res://cenas/personagens/sota.tscn" id="7_8ups2"]
 [ext_resource type="PackedScene" uid="uid://qvucf1ewgy8w" path="res://cenas/personagens/hayate.tscn" id="8_7csla"]
 [ext_resource type="Script" uid="uid://cah8ruvc88v6k" path="res://scripts/sistemas/controle_retorno_mundo.gd" id="8_8ups2"]
+[ext_resource type="Script" uid="uid://oo2rle1vgi4h" path="res://scripts/exploracao/mundo.gd" id="9_mundo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yf5fn"]
 size = Vector2(32, 32)
 
 [node name="Mundo" type="Node2D" unique_id=262726557]
 y_sort_enabled = true
+script = ExtResource("9_mundo")
 
 [node name="Terreno" type="TileMapLayer" parent="." unique_id=715621158]
 z_index = -1
@@ -26,6 +28,7 @@ position = Vector2(17, 315)
 metadata/_edit_group_ = true
 
 [node name="Pedra" type="StaticBody2D" parent="." unique_id=1589584416]
+visible = false
 position = Vector2(600, 320)
 metadata/_edit_group_ = true
 

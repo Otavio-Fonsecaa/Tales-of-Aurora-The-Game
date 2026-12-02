@@ -466,6 +466,10 @@ func tentar_atacar_no_clique(
 		ataque
 	)
 
+	# Reação visual do pinguim ao receber o golpe.
+	if dano > 0:
+		await inimigos.animar_dano(alvo)
+
 	# ======================================
 	# EFEITO VISUAL DO ATAQUE
 	# ======================================
@@ -772,7 +776,7 @@ func executar_turno_dos_inimigos() -> void:
 
 		if alvo != "":
 
-			atacar_aliado(id, alvo)
+			await atacar_aliado(id, alvo)
 
 		else:
 
@@ -860,6 +864,9 @@ func atacar_aliado(
 			1,
 			ceili(float(ataque_bruto) * 0.5)
 		)
+
+	# Anima o pinguim antes de aplicar o dano.
+	await inimigos.animar_ataque(id_inimigo)
 
 	# Guarda a vida antes do ataque.
 	var vida_anterior: int = (

@@ -4,9 +4,12 @@
 [ext_resource type="SpriteFrames" uid="uid://da4td1vumynwy" path="res://assets/personagens/foracio/foracio_animacoes.tres" id="2_o80dk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4eq3u"]
-size = Vector2(14, 14)
+size = Vector2(14, 10)
 
 [node name="Jogador" type="CharacterBody2D" groups=["jogador"]]
+motion_mode = 1
+collision_layer = 1
+collision_mask = 1
 script = ExtResource("1_vfmek")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
@@ -15,6 +18,7 @@ sprite_frames = ExtResource("2_o80dk")
 animation = &"andar_baixo"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 14)
 shape = SubResource("RectangleShape2D_4eq3u")
 
 [node name="Camera2D" type="Camera2D" parent="."]

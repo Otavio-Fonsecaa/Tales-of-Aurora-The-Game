@@ -25,6 +25,10 @@ var direcao: int = 1
 # Impede que o mesmo inimigo inicie vários encontros.
 var encontro_ativado: bool = false
 
+# Controle da animação do pinguim.
+var tempo_animacao: float = 0.0
+var quadro_animacao: int = 0
+
 
 # Referências aos nós da cena.
 @onready var sprite: Sprite2D = $Sprite2D
@@ -39,13 +43,23 @@ func _ready() -> void:
 	# Guarda a posição inicial para a patrulha.
 	posicao_inicial = global_position
 
+	# Começa olhando para a direita.
+	sprite.frame = 3
+
 	# Conecta a detecção de contato ao código.
 	area_contato.body_entered.connect(
 		_ao_detectar_corpo
 	)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	
+	# Atualiza a animação de caminhada.
+	tempo_animacao += delta
+	if tempo_animacao >= 0.16:
+		tempo_animacao = 0.0
+		quadro_animacao = (quadro_animacao + 1) % 3
+
 
 	# Não movimenta o inimigo durante a transição.
 	if encontro_ativado:
@@ -65,8 +79,12 @@ func _physics_process(_delta: float) -> void:
 	# Move respeitando as colisões físicas.
 	move_and_slide()
 
-	# Vira o sprite conforme a direção.
-	sprite.flip_h = direcao < 0
+	# Seleciona a linha correta do spritesheet:
+	# linha 1 = direita, linha 2 = esquerda.
+	# Não usamos flip_h porque os dois lados têm sprites próprios.
+	sprite.flip_h = false
+	var linha: int = 1 if direcao > 0 else 2
+	sprite.frame = linha * 3 + quadro_animacao
 
 
 # ==========================================

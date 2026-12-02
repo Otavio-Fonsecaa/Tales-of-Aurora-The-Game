@@ -1,6 +1,8 @@
 
 extends Node2D
 
+const TEXTURA_PINGUIM: Texture2D = preload("res://assets/personagens/inimigos/pinguim_combate.png")
+
 # ==========================================
 # TALES OF AURORA
 # INIMIGOS E MOVIMENTAÇÃO AUTOMÁTICA
@@ -102,6 +104,13 @@ var unidades: Dictionary = {
 # das posições lógicas das unidades.
 var posicoes_visuais: Dictionary = {}
 
+# Sprite visual de cada inimigo.
+var sprites_inimigos: Dictionary = {}
+
+# Controle simples da animação de idle.
+var tempo_animacao: float = 0.0
+var quadro_idle: int = 0
+
 # Direções lógicas da grade oblíqua.
 const DIRECOES = [
 	Vector2i(-1, 0),
@@ -117,17 +126,68 @@ const DIRECOES = [
 
 func _ready() -> void:
 
-	z_index = 4
+	# Mantém os sprites dos inimigos acima da grade tática,
+	# mas deixa a interface desenhada por este nó acima dos sprites.
+	z_index = 6
 
-	# Prepara a posição visual de cada inimigo.
+	# Prepara a posição visual e o sprite de cada inimigo.
 	for id in unidades:
 
 		var dados: Dictionary = unidades[id]
 		var casa: Vector2i = dados["casa"]
 
 		posicoes_visuais[id] = centro_local(casa)
+		criar_sprite_inimigo(id)
 
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	
+	# Mantém os pinguins vivos com uma pequena animação de idle.
+	tempo_animacao += delta
+	if tempo_animacao < 0.22:
+		return
+
+	tempo_animacao = 0.0
+	quadro_idle = (quadro_idle + 1) % 4
+
+	for id in sprites_inimigos:
+		if unidades.has(id) and int(unidades[id]["vida"]) > 0:
+			var sprite: Sprite2D = sprites_inimigos[id]
+			# Linha 0 do spritesheet: quatro frames de idle.
+			sprite.frame = quadro_idle
+
+
+func criar_sprite_inimigo(id: String) -> void:
+
+	var sprite := Sprite2D.new()
+	sprite.name = "Pinguim_%s" % id
+	sprite.texture = TEXTURA_PINGUIM
+	sprite.hframes = 4
+	sprite.vframes = 4
+	sprite.frame = 0
+	sprite.scale = Vector2(0.20, 0.20)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = posicoes_visuais[id] + Vector2(0, -20)
+	sprite.z_index = -1
+	add_child(sprite)
+	sprites_inimigos[id] = sprite
+
+
+func atualizar_sprite_inimigo(id: String) -> void:
+
+	if not sprites_inimigos.has(id):
+		return
+
+	var sprite: Sprite2D = sprites_inimigos[id]
+	sprite.position = posicoes_visuais[id] + Vector2(0, -20)
+	sprite.visible = int(unidades[id]["vida"]) > 0 or sprite.frame >= 12
+
+
+func _atualizar_sprites() -> void:
+	for id in sprites_inimigos:
+		atualizar_sprite_inimigo(id)
 
 
 # ==========================================
@@ -429,9 +489,7 @@ func atualizar_posicao_visual(
 ) -> void:
 
 	posicoes_visuais[id] = posicao
-
-	# Como o inimigo é desenhado via _draw(),
-	# precisamos atualizar seu desenho.
+	atualizar_sprite_inimigo(id)
 	queue_redraw()
 
 
@@ -464,6 +522,11 @@ func receber_dano(
 
 	unidades[id] = dados
 
+	if int(dados["vida"]) <= 0:
+		set_frame_inimigo(id, 12)
+	else:
+		set_frame_inimigo(id, 8)
+
 	queue_redraw()
 
 	print(
@@ -475,6 +538,50 @@ func receber_dano(
 	)
 
 	return dano
+
+
+# ==========================================
+# ANIMAÇÕES DO PINGUIM
+# ==========================================
+
+func set_frame_inimigo(id: String, frame: int) -> void:
+
+	if not sprites_inimigos.has(id):
+		return
+
+	var sprite: Sprite2D = sprites_inimigos[id]
+	sprite.frame = clampi(frame, 0, 15)
+	sprite.visible = true
+
+
+func animar_ataque(id: String) -> void:
+
+	if not sprites_inimigos.has(id):
+		return
+
+	# Frames 4, 5, 6 e 7: ataque.
+	for frame in [4, 5, 6, 7]:
+		set_frame_inimigo(id, frame)
+		await get_tree().create_timer(0.09).timeout
+
+	set_frame_inimigo(id, 0)
+
+
+func animar_dano(id: String) -> void:
+
+	if not sprites_inimigos.has(id):
+		return
+
+	for frame in [8, 9]:
+		set_frame_inimigo(id, frame)
+		await get_tree().create_timer(0.10).timeout
+
+	if unidades.has(id) and int(unidades[id]["vida"]) <= 0:
+		for frame in [12, 13, 14]:
+			set_frame_inimigo(id, frame)
+			await get_tree().create_timer(0.10).timeout
+	else:
+		set_frame_inimigo(id, 0)
 
 
 # ==========================================
@@ -492,7 +599,7 @@ func todos_derrotados() -> bool:
 
 
 # ==========================================
-# DESENHAR O INIMIGO
+# DESENHAR A INTERFACE DO INIMIGO
 # ==========================================
 
 func _draw() -> void:
@@ -500,51 +607,32 @@ func _draw() -> void:
 	for id in unidades:
 
 		var dados: Dictionary = unidades[id]
-
 		if int(dados["vida"]) <= 0:
 			continue
 
-		# Usa a posição visual animada.
 		var centro: Vector2 = (
 			posicoes_visuais[id]
 			+ Vector2(0, -11)
 		)
 
-		# Contorno escuro.
-		draw_circle(
-			centro,
-			13.0,
-			Color("#3a2529")
-		)
-
-		# Marcador colorido (cada tipo tem uma cor).
-		draw_circle(
-			centro,
-			11.0,
-			Color(dados.get("cor", "#a94c42"))
-		)
-
-		# Rótulo do inimigo (B1, C2...).
+		# Rótulo pequeno do inimigo.
 		draw_string(
 			ThemeDB.fallback_font,
-			centro + Vector2(-12, 5),
-			str(dados.get("rotulo", "B")),
+			centro + Vector2(-12, 8),
+			str(dados.get("rotulo", "P")),
 			HORIZONTAL_ALIGNMENT_CENTER,
 			24.0,
-			12,
+			10,
 			Color.WHITE
 		)
 
-		# Barra de vida.
+		# Barra de vida acima do pinguim.
 		var inicio_barra: Vector2 = (
-			centro + Vector2(-14, -21)
+			centro + Vector2(-14, -25)
 		)
 
 		draw_rect(
-			Rect2(
-				inicio_barra,
-				Vector2(28, 4)
-			),
+			Rect2(inicio_barra, Vector2(28, 4)),
 			Color("#352b30"),
 			true
 		)
